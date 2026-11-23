@@ -2,6 +2,8 @@
   function noApi(s) { return s === 503 || s === 404 || s === 405 || s === 501; } // pas d'API : mode démonstration
   var V = window.VEILLE, esc = window.esc;
   var demo = false;
+  // Le mode démonstration (données gardées dans le navigateur) n'existe qu'en local : sur le site public, un envoi qui échoue doit être signalé, jamais faussement confirmé.
+  var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var reports = [];
 
   var DOMAIN_HELP = {
@@ -187,7 +189,7 @@
     var data = {
       kind: f.kind.value, domain: f.domain.value, locality: f.locality.value,
       title: f.title.value.trim(), description: f.description.value.trim(),
-      urgency: f.urgency.value, contact: f.contact.value.trim(), website: f.website.value,
+      urgency: f.urgency.value, contact: f.contact.value.trim(), champ_reserve: f.champ_reserve.value,
       photos: data_kind_photos(f.kind.value),
     };
     if (!data.locality) return msg('err', 'Veuillez choisir une localité.');
@@ -206,6 +208,7 @@
 
     fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) {
+        if (noApi(r.status) && !LOCAL) return fail('Le service est momentanément indisponible. Votre signalement n\'a pas été enregistré : merci de réessayer un peu plus tard.');
         if (noApi(r.status)) {
           var rows = window.Demo.load();
           rows.unshift({ id: 'd' + Date.now(), created_at: new Date().toISOString(), kind: data.kind, domain: data.domain, locality: data.locality, title: data.title, description: data.description, urgency: data.urgency, contact: data.contact || null, photos: data.photos, status: 'nouveau', published: false, admin_note: null });

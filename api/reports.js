@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
       const b = readBody(req);
 
       // Champ piège anti-robots : un humain ne le remplit jamais.
-      if (b.website) return res.status(201).json({ ok: true });
+      if (b.champ_reserve || b.website) return res.status(201).json({ ok: true });
 
       const report = {
         kind: clean(b.kind, 20),
