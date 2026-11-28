@@ -60,6 +60,8 @@
   }
 
   var KEY = 'veille_popenguine_settings';
+  // Paragraphes que l'on peut supprimer : un champ laissé vide dans l'admin masque le paragraphe (au lieu de remettre le texte d'origine).
+  var BLANKABLE = ['about1', 'about2'];
   var TEXT_KEYS = ['heroTitle', 'heroText', 'aboutTitle', 'about1', 'about2', 'portedBy', 'portedByNote', 'mayorTitle', 'mayorText', 'mayorName', 'emergency'];
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -69,7 +71,10 @@
   function merge(custom) {
     var s = clone(DEFAULTS);
     if (!custom || typeof custom !== 'object') custom = {};
-    TEXT_KEYS.forEach(function (k) { if (filled(custom[k])) s[k] = custom[k].trim(); });
+    TEXT_KEYS.forEach(function (k) {
+      if (filled(custom[k])) s[k] = custom[k].trim();
+      else if (BLANKABLE.indexOf(k) >= 0 && typeof custom[k] === 'string') s[k] = '';
+    });
     if (Array.isArray(custom.steps)) {
       for (var i = 0; i < 3; i++) {
         var c = custom.steps[i] || {};
@@ -125,7 +130,10 @@
     if (hb && ha) { hb.style.display = showC ? '' : 'none'; ha.style.display = (!showC) ? '' : 'none'; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-s]'), function (el) {
       var v = get(s, el.getAttribute('data-s'));
-      if (typeof v === 'string') rich(el, v);
+      if (typeof v === 'string') {
+        rich(el, v);
+        el.style.display = (v.trim() === '' && BLANKABLE.indexOf(el.getAttribute('data-s')) >= 0) ? 'none' : '';
+      }
     });
     // Mot du Maire : section visible seulement si un texte est saisi ; paragraphes créés en texte brut.
     var sec = document.getElementById('mot-du-maire');
