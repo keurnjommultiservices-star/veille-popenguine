@@ -6,12 +6,14 @@ const LIMITS = {
   portedBy: 120, portedByNote: 250, mayorTitle: 80, mayorName: 160, emergency: 500,
 };
 const MAX_LOCALITIES = 30;
+// Paragraphes supprimables : vide = masqué sur le site (on conserve la chaîne vide au lieu de l'ignorer).
+const BLANKABLE = ['about1', 'about2'];
 
 function sanitize(input) {
   const b = input && typeof input === 'object' ? input : {};
   const out = {};
   for (const [k, max] of Object.entries(LIMITS)) {
-    if (typeof b[k] === 'string') { const v = clean(b[k], max); if (v) out[k] = v; }
+    if (typeof b[k] === 'string') { const v = clean(b[k], max); if (v || BLANKABLE.indexOf(k) >= 0) out[k] = v; }
   }
   // Mot du Maire : on garde les retours à la ligne (un paragraphe par ligne).
   if (typeof b.mayorText === 'string') {
