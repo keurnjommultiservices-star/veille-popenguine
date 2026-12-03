@@ -4,6 +4,7 @@
   function noApi(s) { return s === 503 || s === 404 || s === 405 || s === 501; }
 
   var DEFAULTS = {
+    headerTitle: 'Veille citoyenne',
     heroTitle: 'Faire remonter les difficultés de notre commune, pour mieux agir ensemble',
     heroText: 'Un espace ouvert à tous les habitants de Popenguine et des localités voisines pour signaler un problème, donner un avis ou proposer une amélioration : santé, sécurité, éducation, eau, environnement et routes.',
     aboutTitle: 'Pourquoi cette plateforme ?',
@@ -21,7 +22,7 @@
     mayorName: '',
     emergency: 'Cette plateforme n\'est pas un service d\'urgence et n\'est pas consultée en temps réel. En cas de danger, appelez directement : SAMU 1515, Sapeurs-pompiers 18, Police 17, Gendarmerie 800 00 20 20.',
     localities: V.localites.slice(),
-    footerText: 'Veille citoyenne de Popenguine et environs, portée par la Commune de Popenguine-Ndayane',
+    footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane',
     carrier: 'commune',
   };
 
@@ -32,21 +33,21 @@
     commune: {
       about2: 'La Commune de Popenguine-Ndayane porte cette plateforme pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
       portedBy: 'Portée par la Commune de Popenguine-Ndayane',
-      footerText: 'Veille citoyenne de Popenguine et environs, portée par la Commune de Popenguine-Ndayane',
+      footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane',
       s1title: 'La commune vérifie',
       s1text: 'Chaque message est relu par l\'équipe de la commune avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
     },
     abyp: {
       about2: 'L\'association And Bu Yagg Popenguine (ABYP) porte cette plateforme pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
       portedBy: 'Portée par l\'association And Bu Yagg Popenguine (ABYP)',
-      footerText: 'Veille citoyenne de Popenguine et environs, portée par l\'association And Bu Yagg Popenguine (ABYP)',
+      footerText: 'Veille citoyenne, portée par l\'association And Bu Yagg Popenguine (ABYP)',
       s1title: 'ABYP vérifie',
       s1text: 'Chaque message est relu par l\'équipe d\'ABYP avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
     },
     both: {
       about2: 'La Commune de Popenguine-Ndayane porte cette plateforme, en partenariat avec l\'association And Bu Yagg Popenguine (ABYP), pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
       portedBy: 'Portée par la Commune de Popenguine-Ndayane, en partenariat avec ABYP',
-      footerText: 'Veille citoyenne de Popenguine et environs, portée par la Commune de Popenguine-Ndayane, en partenariat avec l\'association And Bu Yagg Popenguine (ABYP)',
+      footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane, en partenariat avec l\'association And Bu Yagg Popenguine (ABYP)',
       s1title: 'La commune et ABYP vérifient',
       s1text: 'Chaque message est relu par l\'équipe de la commune et celle d\'ABYP avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
     }
@@ -62,7 +63,7 @@
   var KEY = 'veille_popenguine_settings';
   // Paragraphes que l'on peut supprimer : un champ laissé vide dans l'admin masque le paragraphe (au lieu de remettre le texte d'origine).
   var BLANKABLE = ['about1', 'about2'];
-  var TEXT_KEYS = ['heroTitle', 'heroText', 'aboutTitle', 'about1', 'about2', 'portedBy', 'portedByNote', 'mayorTitle', 'mayorText', 'mayorName', 'emergency'];
+  var TEXT_KEYS = ['headerTitle', 'footerText', 'heroTitle', 'heroText', 'aboutTitle', 'about1', 'about2', 'portedBy', 'portedByNote', 'mayorTitle', 'mayorText', 'mayorName', 'emergency'];
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function filled(v) { return typeof v === 'string' && v.trim() !== ''; }

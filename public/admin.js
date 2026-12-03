@@ -60,6 +60,9 @@
 
   // ---------- Paramètres du site ----------
   var FIELDS = [
+    { group: 'Nom et pied de page', items: [
+      { k: 'headerTitle', label: 'Nom de la plateforme (en haut, à côté du blason)', area: false, max: 80 },
+      { k: 'footerText', label: 'Texte du pied de page', area: false, max: 300 } ] },
     { group: 'En-tête de l\'accueil', items: [
       { k: 'heroTitle', label: 'Titre principal', area: false, max: 160 },
       { k: 'heroText', label: 'Texte d\'introduction', area: true, max: 500 } ] },
