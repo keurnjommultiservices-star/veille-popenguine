@@ -2,6 +2,7 @@ const { config, db, readBody, isAdmin, clean } = require('./_lib');
 
 // Limites de longueur : le serveur ne fait jamais confiance au navigateur.
 const LIMITS = {
+  headerTitle: 80, footerText: 300,
   heroTitle: 160, heroText: 500, aboutTitle: 100, about1: 800, about2: 800,
   portedBy: 120, portedByNote: 250, mayorTitle: 80, mayorName: 160, emergency: 500,
 };
