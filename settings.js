@@ -1,174 +1,88 @@
-/* Paramètres du site : textes par défaut, application sur la page, stockage de démonstration. */
-(function () {
-  var V = window.VEILLE;
-  function noApi(s) { return s === 503 || s === 404 || s === 405 || s === 501; }
+const { config, db, readBody, isAdmin, clean } = require('./_lib');
 
-  var DEFAULTS = {
-    heroTitle: 'Faire remonter les difficultés de notre commune, pour mieux agir ensemble',
-    heroText: 'Un espace ouvert à tous les habitants de Popenguine et des localités voisines pour signaler un problème, donner un avis ou proposer une amélioration : santé, sécurité, éducation, eau, environnement et routes.',
-    aboutTitle: 'Pourquoi cette plateforme ?',
-    about1: 'À Popenguine et dans les localités voisines, les difficultés du quotidien sont nombreuses : un poste de santé en manque de médicaments, une rue sans éclairage, une salle de classe en mauvais état, un point d\'eau en panne, une route impraticable. Trop souvent, elles restent connues de quelques-uns et n\'arrivent pas jusqu\'à ceux qui peuvent agir.',
-    about2: 'La Commune de Popenguine-Ndayane porte cette plateforme pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
-    steps: [
-      { title: 'Vous signalez', text: 'Décrivez la situation en quelques lignes, choisissez le domaine et la localité, ajoutez des photos pour une alerte.' },
-      { title: 'La commune vérifie', text: 'Chaque message est relu par l\'équipe de la commune avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.' },
-      { title: 'Le suivi est public', text: 'Le signalement apparaît dans le suivi public avec son état : nouveau, en cours de traitement ou résolu.' },
-    ],
-    portedBy: 'Portée par la Commune de Popenguine-Ndayane',
-    portedByNote: 'Vos coordonnées, si vous en laissez, ne sont jamais publiées et servent uniquement à vous répondre.',
-    mayorTitle: 'Le mot du Maire',
-    mayorText: '',
-    mayorName: '',
-    emergency: 'Cette plateforme n\'est pas un service d\'urgence et n\'est pas consultée en temps réel. En cas de danger, appelez directement : SAMU 1515, Sapeurs-pompiers 18, Police 17, Gendarmerie 800 00 20 20.',
-    localities: V.localites.slice(),
-    footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane',
-    carrier: 'commune',
-  };
+// Limites de longueur : le serveur ne fait jamais confiance au navigateur.
+const LIMITS = {
+  heroTitle: 160, heroText: 500, aboutTitle: 100, about1: 800, about2: 800,
+  portedBy: 120, portedByNote: 250, mayorTitle: 80, mayorName: 160, emergency: 500,
+};
+const MAX_LOCALITIES = 30;
+// Paragraphes supprimables : vide = masqué sur le site (on conserve la chaîne vide au lieu de l'ignorer).
+const BLANKABLE = ['about1', 'about2'];
 
-
-  // Porteur de la plateforme : 'commune' (Mairie seule), 'abyp' (ABYP seule) ou 'both' (les deux).
-  var CARRIERS = ['commune', 'abyp', 'both'];
-  var VARIANTS = {
-    commune: {
-      about2: 'La Commune de Popenguine-Ndayane porte cette plateforme pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
-      portedBy: 'Portée par la Commune de Popenguine-Ndayane',
-      footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane',
-      s1title: 'La commune vérifie',
-      s1text: 'Chaque message est relu par l\'équipe de la commune avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
-    },
-    abyp: {
-      about2: 'L\'association And Bu Yagg Popenguine (ABYP) porte cette plateforme pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
-      portedBy: 'Portée par l\'association And Bu Yagg Popenguine (ABYP)',
-      footerText: 'Veille citoyenne, portée par l\'association And Bu Yagg Popenguine (ABYP)',
-      s1title: 'ABYP vérifie',
-      s1text: 'Chaque message est relu par l\'équipe d\'ABYP avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
-    },
-    both: {
-      about2: 'La Commune de Popenguine-Ndayane porte cette plateforme, en partenariat avec l\'association And Bu Yagg Popenguine (ABYP), pour que chaque habitant puisse faire entendre sa voix, simplement et gratuitement. Ensemble, nous rassemblons les besoins du territoire, nous les rendons visibles et nous en suivons le traitement avec les services et les partenaires concernés. Cette plateforme ne remplace pas les services officiels : elle aide à les alerter au bon moment.',
-      portedBy: 'Portée par la Commune de Popenguine-Ndayane, en partenariat avec ABYP',
-      footerText: 'Veille citoyenne, portée par la Commune de Popenguine-Ndayane, en partenariat avec l\'association And Bu Yagg Popenguine (ABYP)',
-      s1title: 'La commune et ABYP vérifient',
-      s1text: 'Chaque message est relu par l\'équipe de la commune et celle d\'ABYP avant d\'être publié. Les propos injurieux ou les accusations contre des personnes ne sont pas publiés.'
-    }
-  };
-  var DEFAULT_CARRIER = 'commune';
-  function variantOf(c) { return VARIANTS[c] || VARIANTS[DEFAULT_CARRIER]; }
-  // Remplace un texte d'origine (de n'importe quelle variante) par celui du porteur choisi ; un texte réécrit à la main n'est jamais touché.
-  function swap(value, key, carrier) {
-    for (var i = 0; i < CARRIERS.length; i++) if (VARIANTS[CARRIERS[i]][key] === value) return variantOf(carrier)[key];
-    return value;
+function sanitize(input) {
+  const b = input && typeof input === 'object' ? input : {};
+  const out = {};
+  for (const [k, max] of Object.entries(LIMITS)) {
+    if (typeof b[k] === 'string') { const v = clean(b[k], max); if (v || BLANKABLE.indexOf(k) >= 0) out[k] = v; }
   }
-
-  var KEY = 'veille_popenguine_settings';
-  // Paragraphes que l'on peut supprimer : un champ laissé vide dans l'admin masque le paragraphe (au lieu de remettre le texte d'origine).
-  var BLANKABLE = ['about1', 'about2'];
-  var TEXT_KEYS = ['heroTitle', 'heroText', 'aboutTitle', 'about1', 'about2', 'portedBy', 'portedByNote', 'mayorTitle', 'mayorText', 'mayorName', 'emergency'];
-
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function filled(v) { return typeof v === 'string' && v.trim() !== ''; }
-
-  // Réglages personnalisés + valeurs par défaut pour tout champ vide ou absent.
-  function merge(custom) {
-    var s = clone(DEFAULTS);
-    if (!custom || typeof custom !== 'object') custom = {};
-    TEXT_KEYS.forEach(function (k) {
-      if (filled(custom[k])) s[k] = custom[k].trim();
-      else if (BLANKABLE.indexOf(k) >= 0 && typeof custom[k] === 'string') s[k] = '';
-    });
-    if (Array.isArray(custom.steps)) {
-      for (var i = 0; i < 3; i++) {
-        var c = custom.steps[i] || {};
-        if (filled(c.title)) s.steps[i].title = c.title.trim();
-        if (filled(c.text)) s.steps[i].text = c.text.trim();
-      }
-    }
-    if (Array.isArray(custom.localities)) {
-      var l = custom.localities.filter(filled).map(function (x) { return x.trim(); });
-      if (l.length) s.localities = l;
-    }
-    var c = custom.carrier;
-    s.carrier = CARRIERS.indexOf(c) >= 0 ? c : DEFAULT_CARRIER;
-    s.about2 = swap(s.about2, 'about2', s.carrier);
-    s.portedBy = swap(s.portedBy, 'portedBy', s.carrier);
-    s.footerText = swap(s.footerText, 'footerText', s.carrier);
-    s.steps[1].title = swap(s.steps[1].title, 's1title', s.carrier);
-    s.steps[1].text = swap(s.steps[1].text, 's1text', s.carrier);
-    return s;
+  // Mot du Maire : on garde les retours à la ligne (un paragraphe par ligne).
+  if (typeof b.mayorText === 'string') {
+    const v = b.mayorText.split(/\r?\n/).map((l) => clean(l, 1500)).filter(Boolean).join('\n').slice(0, 1500);
+    if (v) out.mayorText = v;
   }
-
-  function get(o, path) {
-    return path.split('.').reduce(function (acc, k) { return acc == null ? acc : acc[k]; }, o);
-  }
-
-  // Mise en forme sûre : **gras** et {{mise en valeur}} (gras + couleur). Aucun HTML n'est interprété.
-  var RICH = /(\*\*[^*]+?\*\*|\{\{[^{}]+?\}\}|\+\+[^+]+?\+\+)/;
-  function rich(el, text) {
-    el.textContent = '';
-    String(text).split(RICH).forEach(function (part) {
-      if (!part) return;
-      var node;
-      if (part.length > 4 && part.slice(0, 2) === '**' && part.slice(-2) === '**') {
-        node = document.createElement('strong'); node.textContent = part.slice(2, -2);
-      } else if (part.length > 4 && part.slice(0, 2) === '{{' && part.slice(-2) === '}}') {
-        node = document.createElement('span'); node.className = 'em'; node.textContent = part.slice(2, -2);
-      } else if (part.length > 4 && part.slice(0, 2) === '++' && part.slice(-2) === '++') {
-        node = document.createElement('span'); node.className = 'big'; node.textContent = part.slice(2, -2);
-      } else {
-        node = document.createTextNode(part);
-      }
-      el.appendChild(node);
+  if (['commune', 'abyp', 'both'].indexOf(b.carrier) >= 0) out.carrier = b.carrier;
+  if (Array.isArray(b.steps)) {
+    out.steps = [0, 1, 2].map((i) => {
+      const s = b.steps[i] && typeof b.steps[i] === 'object' ? b.steps[i] : {};
+      const o = {};
+      if (typeof s.title === 'string') { const v = clean(s.title, 60); if (v) o.title = v; }
+      if (typeof s.text === 'string') { const v = clean(s.text, 300); if (v) o.text = v; }
+      return o;
     });
   }
-
-  function apply(s) {
-    // Logos : blason de la commune, logo d'ABYP ou les deux selon le porteur choisi.
-    var car = s.carrier || DEFAULT_CARRIER;
-    var showC = car !== 'abyp', showA = car !== 'commune';
-    Array.prototype.forEach.call(document.querySelectorAll('.logo-commune'), function (el) { el.style.display = showC ? '' : 'none'; });
-    Array.prototype.forEach.call(document.querySelectorAll('.logo-abyp'), function (el) { el.style.display = showA ? '' : 'none'; });
-    var hb = document.querySelector('.brand-logo.logo-commune'), ha = document.querySelector('.brand-logo.logo-abyp');
-    if (hb && ha) { hb.style.display = showC ? '' : 'none'; ha.style.display = (!showC) ? '' : 'none'; }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-s]'), function (el) {
-      var v = get(s, el.getAttribute('data-s'));
-      if (typeof v === 'string') {
-        rich(el, v);
-        el.style.display = (v.trim() === '' && BLANKABLE.indexOf(el.getAttribute('data-s')) >= 0) ? 'none' : '';
-      }
-    });
-    // Mot du Maire : section visible seulement si un texte est saisi ; paragraphes créés en texte brut.
-    var sec = document.getElementById('mot-du-maire');
-    if (sec) {
-      var txt = typeof s.mayorText === 'string' ? s.mayorText.trim() : '';
-      sec.hidden = !txt;
-      var box = document.getElementById('mayor-text');
-      if (box) {
-        box.textContent = '';
-        txt.split(/\n+/).forEach(function (line) {
-          if (!line.trim()) return;
-          var p = document.createElement('p'); rich(p, line.trim()); box.appendChild(p);
-        });
-      }
-      var nm = document.getElementById('mayor-name');
-      if (nm) nm.hidden = !(typeof s.mayorName === 'string' && s.mayorName.trim());
+  if (Array.isArray(b.localities)) {
+    const seen = new Set();
+    const list = [];
+    for (const x of b.localities) {
+      const v = clean(x, 60);
+      if (v && !seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); list.push(v); }
+      if (list.length >= MAX_LOCALITIES) break;
     }
+    if (list.length) out.localities = list;
   }
+  return out;
+}
 
-  function demoRead() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (!config().ok) return res.status(503).json({ demo: true, error: 'Base de données non configurée' });
+
+  try {
+    // Lecture publique : les textes affichés sur le site.
+    if (req.method === 'GET') {
+      const rows = await db('site_settings?id=eq.main&select=data');
+      return res.status(200).json({ settings: rows && rows[0] && rows[0].data ? rows[0].data : {} });
+    }
+
+    // Écriture : administrateur uniquement.
+    if (!isAdmin(req)) {
+      await new Promise((r) => setTimeout(r, 500));
+      return res.status(401).json({ error: 'E-mail ou mot de passe incorrect' });
+    }
+
+    if (req.method === 'PUT') {
+      const settings = sanitize(readBody(req).settings);
+      await db('site_settings', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ id: 'main', data: settings, updated_at: new Date().toISOString() }),
+      });
+      return res.status(200).json({ settings });
+    }
+
+    if (req.method === 'DELETE') {
+      await db('site_settings?id=eq.main', { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      return res.status(200).json({ ok: true });
+    }
+
+    res.setHeader('Allow', 'GET, PUT, DELETE');
+    return res.status(405).json({ error: 'Méthode non autorisée' });
+  } catch (e) {
+    console.error('settings error', e.status, e.detail, e.message, e.cause && (e.cause.code || e.cause.message));
+    if (e.status === 404) {
+      return res.status(500).json({ error: "La table des paramètres n'existe pas : exécutez de nouveau supabase/schema.sql dans Supabase." });
+    }
+    return res.status(500).json({ error: 'Erreur serveur' });
   }
-  function demoWrite(obj) { try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {} }
-  function demoReset() { try { localStorage.removeItem(KEY); } catch (e) {} }
-
-  function load() {
-    return fetch('/api/settings', { cache: 'no-store' })
-      .then(function (r) {
-        if (noApi(r.status)) return demoRead();
-        if (!r.ok) throw new Error('settings');
-        return r.json().then(function (j) { return j.settings || {}; });
-      })
-      .catch(function () { return {}; })
-      .then(merge);
-  }
-
-  window.Settings = { rich: rich, DEFAULTS: DEFAULTS, merge: merge, apply: apply, load: load, demoRead: demoRead, demoWrite: demoWrite, demoReset: demoReset };
-})();
+};
