@@ -1,4 +1,4 @@
-# Veille citoyenne de Popenguine
+# Veille citoyenne
 
 Plateforme publique où les habitants de Popenguine et environs signalent alertes, remarques et suggestions (santé, sécurité, éducation, eau/environnement/routes). Chaque message est relu par l'administrateur avant publication, puis suivi par état (nouveau, en cours, résolu).
 
@@ -51,7 +51,7 @@ Si la base existe déjà, réexécuter `schema.sql` : il ajoute la colonne `phot
 **E-mail** (tous les signalements) via resend.com, offre gratuite :
 - `RESEND_API_KEY` : clé API Resend
 - `NOTIFY_EMAIL_TO` : adresse(s) destinataire(s), séparées par des virgules
-- `NOTIFY_EMAIL_FROM` : expéditeur, par exemple `Veille Popenguine <alerte@votredomaine.sn>` (nécessite un domaine vérifié chez Resend ; sans cela, l'expéditeur de test de Resend n'envoie qu'à l'adresse du compte Resend)
+- `NOTIFY_EMAIL_FROM` : expéditeur, par exemple `Veille citoyenne <alerte@votredomaine.sn>` (nécessite un domaine vérifié chez Resend ; sans cela, l'expéditeur de test de Resend n'envoie qu'à l'adresse du compte Resend)
 
 **WhatsApp** (par défaut, uniquement les alertes urgentes) via l'API WhatsApp Business de Meta :
 - `WHATSAPP_TOKEN` : jeton d'accès permanent

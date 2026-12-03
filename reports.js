@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
       const b = readBody(req);
 
       // Champ piège anti-robots : un humain ne le remplit jamais.
-      if (b.website) return res.status(201).json({ ok: true });
+      if (b.champ_reserve || b.website) return res.status(201).json({ ok: true });
 
       const report = {
         kind: clean(b.kind, 20),
@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Méthode non autorisée' });
   } catch (e) {
-    console.error('reports error', e.status, e.detail);
+    console.error('reports error', e.status, e.detail, e.message, e.cause && (e.cause.code || e.cause.message));
     return res.status(500).json({ error: 'Erreur serveur' });
   }
 };

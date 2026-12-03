@@ -2,6 +2,6 @@
   "name": "veille-popenguine",
   "version": "1.0.0",
   "private": true,
-  "description": "Plateforme de veille citoyenne - Popenguine et environs",
+  "description": "Plateforme de veille citoyenne",
   "engines": { "node": ">=18" }
 }

@@ -33,7 +33,7 @@ async function sendEmail(report, siteUrl) {
   const to = list(process.env.NOTIFY_EMAIL_TO);
   if (!key || !to.length) return 'email: désactivé';
 
-  const from = process.env.NOTIFY_EMAIL_FROM || 'Veille Popenguine <onboarding@resend.dev>';
+  const from = process.env.NOTIFY_EMAIL_FROM || 'Veille citoyenne <onboarding@resend.dev>';
   const urgent = report.urgency === 'urgente';
   const kind = LABELS.kinds[report.kind] || report.kind;
   const domain = LABELS.domains[report.domain] || report.domain;

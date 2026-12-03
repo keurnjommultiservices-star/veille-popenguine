@@ -1,6 +1,6 @@
 /* Configuration commune : à adapter si besoin */
 window.VEILLE = {
-  nom: 'Veille citoyenne de Popenguine',
+  nom: 'Veille citoyenne',
   localites: ['Popenguine', 'Ndayane', 'Toubab Dialaw', 'Guéréo', 'Sindia', 'Autre localité'],
   domaines: {
     sante: 'Santé',
